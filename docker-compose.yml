@@ -1,0 +1,30 @@
+services:
+  engine:
+    build:
+      context: ./apps/engine
+    ports:
+      - "8000:8000"
+    environment:
+      SKYFIELD_DATA: /opt/skyfield
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Optional: the web app also runs fine with `pnpm dev` against the engine on
+  # localhost:8000, which is the faster loop. This service is for running the
+  # whole stack containerised.
+  web:
+    build:
+      context: ./apps/web
+    ports:
+      - "3000:3000"
+    environment:
+      # Service name, not localhost -- the browser never calls this directly.
+      ENGINE_URL: http://engine:8000
+    depends_on:
+      engine:
+        condition: service_healthy
+    profiles: ["full"]

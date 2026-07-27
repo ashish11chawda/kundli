@@ -1,0 +1,10 @@
+# jyotishganit is deliberately NOT a dependency. Two defects removed it from the
+# runtime path -- a frozen ayanamsa, and a hard incompatibility with current
+# Skyfield that makes calculate_birth_chart() raise for every input. See
+# docs/ayanamsa-findings.md. The engine computes everything natively instead.
+skyfield==1.49
+timezonefinder==6.5.2
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pandas==2.2.3

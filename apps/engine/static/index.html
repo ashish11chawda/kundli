@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kundli — your birth chart, explained</title>
+<style>
+  :root {
+    --bg:#0f1115; --panel:#171a21; --line:#262b36; --ink:#e8eaf0;
+    --muted:#949cb0; --accent:#e8a33d; --soft:#1e222b; --ok:#6fcf97;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f7fa; --panel:#fff; --line:#e2e5ec; --ink:#1b1f2a;
+            --muted:#5d6579; --accent:#b9761a; --soft:#f0f2f6; --ok:#2f855a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.62 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { padding:16px 20px; border-bottom:1px solid var(--line);
+           display:flex; justify-content:space-between; align-items:center; gap:16px;
+           flex-wrap:wrap; }
+  h1 { margin:0; font-size:17px; } h1 span { color:var(--muted); font-weight:400; }
+  main { max-width:1180px; margin:0 auto; padding:20px;
+         display:grid; grid-template-columns:310px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px){ main{ grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line);
+           border-radius:11px; padding:17px; margin-bottom:20px; }
+  .panel h2 { margin:0 0 4px; font-size:16px; }
+  .panel h2.eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.7px;
+                      color:var(--muted); font-weight:600; margin-bottom:12px; }
+  .lede { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:11px 0 4px; }
+  input,select,button { width:100%; padding:8px 10px; border-radius:7px;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    font:inherit; font-size:14px; }
+  button { background:var(--accent); color:#14171d; border:0; font-weight:650;
+           cursor:pointer; margin-top:16px; padding:11px; }
+  button:hover { filter:brightness(1.07); }
+  button.ghost { background:transparent; color:var(--ink);
+                 border:1px solid var(--line); font-weight:500; margin-top:8px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  .check input { width:auto; } .check label { margin:0; font-size:13px; color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line);
+          vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:11px;
+       text-transform:uppercase; letter-spacing:.5px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  @media (max-width:760px){ .grid2{ grid-template-columns:1fr; } }
+  .chip { display:inline-block; padding:2px 8px; border-radius:20px;
+          background:var(--soft); font-size:11px; color:var(--muted); }
+  .advisory { border-left:3px solid var(--accent); background:rgba(232,163,61,.09);
+              padding:10px 13px; border-radius:0 7px 7px 0; font-size:13px;
+              margin-top:12px; }
+  .err { border-left-color:#e5484d; background:rgba(229,72,77,.1); }
+  .bar { position:relative; height:30px; border-radius:6px; margin-bottom:4px;
+         background:var(--line); overflow:hidden; cursor:pointer; font-size:12px; }
+  .bar span { position:absolute; inset:0; padding:6px 9px; white-space:nowrap;
+              color:#fff; }
+  .bar.active { outline:2px solid var(--accent); }
+  .now { color:#ffd48a; font-weight:700; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  .summary { background:var(--soft); border-radius:9px; padding:14px 16px;
+             margin-bottom:12px; }
+  .summary h3 { margin:0 0 5px; font-size:15px; }
+  .summary p { margin:0; font-size:14px; color:var(--ink); }
+  /* the explain layer */
+  dfn { font-style:normal; border-bottom:1px dotted var(--accent);
+        cursor:help; position:relative; }
+  dfn:hover::after {
+    content:attr(data-tip); position:absolute; left:0; top:130%; z-index:20;
+    width:270px; background:var(--panel); color:var(--ink); font-size:12.5px;
+    line-height:1.5; padding:9px 11px; border-radius:8px;
+    border:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.35);
+    font-weight:400; white-space:normal;
+  }
+  .plain { color:var(--muted); font-size:12.5px; display:block; margin-top:2px; }
+  body.no-explain .plain, body.no-explain .lede,
+  body.no-explain .summary, body.no-explain .beginner { display:none; }
+  body.no-explain dfn { border-bottom:0; cursor:inherit; }
+  .toggle { display:flex; align-items:center; gap:8px; font-size:13px;
+            color:var(--muted); }
+  .toggle input { width:auto; }
+  .footer { max-width:1180px; margin:0 auto; padding:0 20px 34px;
+            color:var(--muted); font-size:12px; }
+  .spin { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kundli <span>— your birth chart, explained</span></h1>
+  <div class="toggle">
+    <input type="checkbox" id="explain" checked>
+    <label for="explain" style="margin:0">Explain everything (recommended if you're new)</label>
+  </div>
+</header>
+
+<main>
+  <form class="panel" id="form" style="position:sticky; top:20px">
+    <h2 class="eyebrow">Your birth details</h2>
+    <p class="lede">All three matter. Time matters most — the sky shifts about
+       one degree every four minutes.</p>
+
+    <label for="name">Name</label>
+    <input id="name" value="Test">
+
+    <label for="date">Date of birth</label>
+    <input id="date" type="date" value="1990-03-14" required>
+
+    <label for="time">Time of birth <span class="muted">(clock time where you were born)</span></label>
+    <input id="time" type="time" step="60" value="04:25">
+
+    <div class="check">
+      <input id="unknown" type="checkbox">
+      <label for="unknown">I don't know my birth time</label>
+    </div>
+
+    <label for="place">Birth place</label>
+    <input id="place" list="places" value="Jaipur" autocomplete="off">
+    <datalist id="places"></datalist>
+
+    <div class="row">
+      <div><label for="lat">Latitude</label>
+        <input id="lat" type="number" step="any" value="26.9124" required></div>
+      <div><label for="lon">Longitude</label>
+        <input id="lon" type="number" step="any" value="75.7873" required></div>
+    </div>
+
+    <label for="ayanamsa">Ayanamsa <span class="muted">(leave as-is if unsure)</span></label>
+    <select id="ayanamsa">
+      <option value="lahiri">Lahiri — India's official standard</option>
+      <option value="true_chitra">True Chitra Paksha</option>
+      <option value="raman">Raman</option>
+      <option value="kp">Krishnamurti (KP)</option>
+    </select>
+
+    <label for="override">UTC offset override <span class="muted">(rarely needed)</span></label>
+    <input id="override" type="number" step="any" placeholder="e.g. 4.85">
+
+    <button type="submit">Show my kundli</button>
+    <button type="button" class="ghost" id="btn-preset">Try a 1950 Mumbai birth</button>
+  </form>
+
+  <div id="out"></div>
+</main>
+
+<div class="footer">
+  Planet positions from NASA's JPL ephemeris. Ayanamsa, panchanga, dashas and
+  divisional charts computed in-house — see <code>docs/ayanamsa-findings.md</code>.
+  <br>This is for reflection and self-understanding. It is not medical, legal or
+  financial advice, and nothing here is fixed or fated.
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const out = $('out');
+let G = null; // glossary
+
+const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra",
+  "Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const SHORT = {Sun:"Su",Moon:"Mo",Mars:"Ma",Mercury:"Me",Jupiter:"Ju",
+  Venus:"Ve",Saturn:"Sa",Rahu:"Ra",Ketu:"Ke"};
+
+const esc = s => String(s).replace(/"/g,'&quot;');
+// term with a hover explanation
+const T = (label, key) => {
+  const tip = G && G.terms[key];
+  return tip ? `<dfn data-tip="${esc(tip)}">${label}</dfn>` : label;
+};
+
+$('explain').addEventListener('change', e =>
+  document.body.classList.toggle('no-explain', !e.target.checked));
+
+// ---- places ----------------------------------------------------------
+let timer;
+$('place').addEventListener('input', e => {
+  clearTimeout(timer);
+  const q = e.target.value;
+  timer = setTimeout(async () => {
+    if (q.length < 2) return;
+    const items = await (await fetch('/v1/places?q='+encodeURIComponent(q))).json();
+    $('places').innerHTML = items.map(p => `<option value="${esc(p.label)}">`).join('');
+    const hit = items.find(p => p.label === q || p.name === q);
+    if (hit) { $('lat').value = hit.latitude; $('lon').value = hit.longitude; }
+  }, 150);
+});
+$('place').addEventListener('change', async e => {
+  const items = await (await fetch('/v1/places?q='+encodeURIComponent(e.target.value))).json();
+  if (items.length) { $('lat').value = items[0].latitude; $('lon').value = items[0].longitude; }
+});
+$('unknown').addEventListener('change', e => { $('time').disabled = e.target.checked; });
+$('btn-preset').addEventListener('click', () => {
+  $('name').value='Mumbai 1950'; $('date').value='1950-04-10'; $('time').value='09:30';
+  $('place').value='Mumbai, Maharashtra, IN'; $('lat').value=19.076; $('lon').value=72.8777;
+  $('unknown').checked=false; $('time').disabled=false;
+  $('form').dispatchEvent(new Event('submit'));
+});
+
+function payload() {
+  const known = !$('unknown').checked;
+  const p = {
+    name:$('name').value||null, birth_date:$('date').value,
+    birth_time: known ? $('time').value+':00' : null, time_known:known,
+    latitude:parseFloat($('lat').value), longitude:parseFloat($('lon').value),
+    place_label:$('place').value||null, ayanamsa:$('ayanamsa').value,
+  };
+  if ($('override').value !== '') p.tz_offset_override = parseFloat($('override').value);
+  return p;
+}
+
+// ---- chart drawing ---------------------------------------------------
+const HOUSE_XY = [[50,26],[26,13],[13,26],[26,50],[13,74],[26,87],
+                  [50,74],[74,87],[87,74],[74,50],[87,26],[74,13]];
+
+function northChart(houses, title, sub) {
+  const cells = houses.map((h,i) => {
+    const [x,y] = HOUSE_XY[i];
+    const g = h.occupants.map(o => SHORT[o]||o).join(' ');
+    return `<text x="${x}" y="${y-4}" font-size="4.2" fill="var(--muted)"
+              text-anchor="middle">${h.number}. ${h.sign.slice(0,3)}</text>
+            <text x="${x}" y="${y+3.4}" font-size="4.8" fill="var(--ink)"
+              text-anchor="middle" font-weight="700">${g}</text>`;
+  }).join('');
+  return `<div>
+    <h2>${title}</h2>
+    ${sub ? `<p class="lede">${sub}</p>` : ''}
+    <svg viewBox="0 0 100 100" style="width:100%;max-width:350px;aspect-ratio:1">
+      <rect x="1" y="1" width="98" height="98" fill="none" stroke="var(--line)"/>
+      <line x1="1" y1="1" x2="99" y2="99" stroke="var(--line)"/>
+      <line x1="99" y1="1" x2="1" y2="99" stroke="var(--line)"/>
+      <polygon points="50,1 99,50 50,99 1,50" fill="none" stroke="var(--line)"/>
+      ${cells}
+    </svg>
+    <p class="plain">How to read this: it's a square, not a circle. Each of the 12
+      boxes is a house (an area of life), numbered 1–12. House 1 is the top-centre
+      diamond. The three letters are the sign; the bold letters are planets —
+      Su=Sun, Mo=Moon, Ma=Mars, Me=Mercury, Ju=Jupiter, Ve=Venus, Sa=Saturn,
+      Ra=Rahu, Ke=Ketu.</p>
+  </div>`;
+}
+
+function planetTable(planets) {
+  const rows = Object.entries(planets).map(([n,p]) => {
+    const g = G.grahas[n];
+    return `<tr>
+      <td><dfn data-tip="${esc(g.plain)}">${n}</dfn>
+          <span class="plain">${g.sanskrit} · ${g.governs}</span></td>
+      <td>${p.sign}<span class="plain">${G.signs[p.sign].traits}</span></td>
+      <td>${p.sign_degrees.toFixed(1)}&deg;</td>
+      <td>${p.nakshatra}<span class="plain">quarter ${p.pada}</span></td>
+    </tr>`;
+  }).join('');
+  return `<div><h2>Your planets</h2>
+    <p class="lede">Where each planet sat at your birth, and what that planet
+      is traditionally about.</p>
+    <table><tr><th>Planet</th><th>Sign</th><th>Deg</th>
+      <th>${T('Nakshatra','nakshatra')}</th></tr>${rows}</table></div>`;
+}
+
+function housesTable(rows) {
+  const body = rows.map(r => `<tr>
+    <td><b>${r.number}</b><span class="plain">${r.sign}</span></td>
+    <td>${r.area}<span class="plain">${r.plain}</span></td>
+    <td>${r.occupants.length
+          ? r.occupants.map(o=>`<b>${o}</b>`).join(', ')+`<span class="plain">${r.note}</span>`
+          : `<span class="muted">empty</span><span class="plain">${r.note}</span>`}</td>
+  </tr>`).join('');
+  return `<div class="panel"><h2>Your 12 houses — the areas of your life</h2>
+    <p class="lede">Each house covers one part of life. Planets sitting in a house
+      colour that part of life.</p>
+    <table><tr><th>House</th><th>Life area</th><th>Planets here</th></tr>
+    ${body}</table></div>`;
+}
+
+const fmt = iso => new Date(iso).toLocaleDateString(undefined,
+  {year:'numeric',month:'short',day:'numeric'});
+const fmtT = iso => new Date(iso).toLocaleTimeString(undefined,
+  {hour:'2-digit',minute:'2-digit'});
+
+function panchangaBlock(p) {
+  const w=p.rahu_kalam, a=p.abhijit_muhurat;
+  return `<div class="panel"><h2>${T('Panchanga','panchanga')} — the day you were born</h2>
+    <p class="lede">Five traditional qualities that describe any day in the Indian calendar.</p>
+    <table>
+      <tr><td>${T('Tithi','tithi')}<span class="plain">lunar day</span></td>
+          <td><b>${p.tithi.name}</b><span class="plain">${
+            p.tithi.paksha==='Shukla'?'waxing (growing) Moon':'waning (shrinking) Moon'
+          }</span></td></tr>
+      <tr><td>${T('Nakshatra','nakshatra')}<span class="plain">Moon's star group</span></td>
+          <td><b>${p.nakshatra.name}</b><span class="plain">quarter ${p.nakshatra.pada} of 4</span></td></tr>
+      <tr><td>${T('Yoga','yoga')}<span class="plain">Sun + Moon quality</span></td>
+          <td><b>${p.yoga.name}</b></td></tr>
+      <tr><td>${T('Karana','karana')}<span class="plain">half a lunar day</span></td>
+          <td><b>${p.karana.name}</b></td></tr>
+      <tr><td>${T('Vaara','vaara')}<span class="plain">weekday, sunrise to sunrise</span></td>
+          <td><b>${p.vaara}</b></td></tr>
+      <tr><td>Sunrise / sunset</td>
+          <td>${p.sunrise?fmtT(p.sunrise):'—'} / ${p.sunset?fmtT(p.sunset):'—'}</td></tr>
+      <tr><td>${T('Rahu Kalam','rahu kalam')}<span class="plain">window to avoid</span></td>
+          <td>${w?fmtT(w.start)+' – '+fmtT(w.end):'—'}</td></tr>
+      <tr><td>${T('Abhijit','abhijit muhurat')}<span class="plain">lucky window</span></td>
+          <td>${a?fmtT(a.start)+' – '+fmtT(a.end):'—'}</td></tr>
+    </table>
+    <p class="plain">Times are shown in your browser's timezone, so they may look
+      shifted if you were born elsewhere.</p></div>`;
+}
+
+// ---- dasha timeline --------------------------------------------------
+let D = null;
+
+function bars(periods, when) {
+  const t = new Date(when).getTime();
+  return periods.map((p,i) => {
+    const s=new Date(p.start).getTime(), e=new Date(p.end).getTime();
+    const active = t>=s && t<e;
+    const past = e < Date.now();
+    const hue = (i*40)%360;
+    return `<div class="bar ${active?'active':''}" data-i="${i}"
+      style="background:linear-gradient(90deg,hsl(${hue} 45% ${past?26:36}%),hsl(${hue} 45% ${past?18:26}%))">
+      <span><b>${p.lord}</b> &nbsp;${fmt(p.start)} – ${fmt(p.end)}
+      ${active?'&nbsp;<span class="now">← this is where you are</span>':''}</span></div>`;
+  }).join('');
+}
+
+function sub(period, when) {
+  if (!period.children?.length) return '';
+  const t = new Date(when).getTime();
+  const rows = period.children.map(c => {
+    const act = t>=new Date(c.start).getTime() && t<new Date(c.end).getTime();
+    return `<tr${act?' style="color:var(--accent);font-weight:650"':''}>
+      <td>${period.lord} / ${c.lord}</td><td>${fmt(c.start)}</td><td>${fmt(c.end)}</td>
+      <td class="muted">${(G.dasha_themes[c.lord]||'').split('.')[0]}.</td></tr>`;
+  }).join('');
+  return `<h2 style="margin:18px 0 4px">Inside the ${period.lord} chapter</h2>
+    <p class="lede">${G.dasha_themes[period.lord]}</p>
+    <p class="plain">These smaller ${T('antardasha','antardasha')} periods are the
+      finer texture within the big chapter — each blends its own planet with the
+      chapter's ruler.</p>
+    <table><tr><th>Period</th><th>From</th><th>To</th><th>Flavour</th></tr>${rows}</table>`;
+}
+
+function wire() {
+  const when = $('scrub').value;
+  $('bars').innerHTML = bars(D.periods, when);
+  const i = D.periods.findIndex(p => new Date(when)>=new Date(p.start)
+                                  && new Date(when)<new Date(p.end));
+  $('sub').innerHTML = sub(D.periods[i>=0?i:0], when);
+  $('bars').querySelectorAll('.bar').forEach(b =>
+    b.onclick = () => { $('sub').innerHTML = sub(D.periods[+b.dataset.i], when); });
+}
+
+// ---- submit ----------------------------------------------------------
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  out.innerHTML = '<div class="panel spin">Working out where the planets were…</div>';
+  const body = payload();
+  try {
+    if (!G) G = await (await fetch('/v1/glossary')).json();
+    const [cR,dR] = await Promise.all([
+      fetch('/v1/chart',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify(body)}),
+      fetch('/v1/dasha',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify(body)}),
+    ]);
+    if (!cR.ok) throw new Error((await cR.json()).detail || cR.statusText);
+    const c = await cR.json(); D = await dR.json();
+
+    const adv = (c.time.advisories||[]).map(a=>`<div class="advisory">${a}</div>`).join('');
+    const summary = (c.summary||[]).map(s =>
+      `<div class="summary"><h3>${s.heading}</h3><p>${s.body}</p></div>`).join('');
+
+    const basis = c.house_basis==='chandra_lagna'
+      ? `<div class="advisory">No birth time given, so your ${T('rising sign','lagna')}
+         is left out and the houses are counted from the Moon instead. Everything
+         about your planets, Moon and life chapters still holds.</div>` : '';
+
+    const today = new Date().toISOString().slice(0,10);
+    const now = D.periods.find(p => Date.now()>=new Date(p.start).getTime()
+                                 && Date.now()<new Date(p.end).getTime());
+
+    out.innerHTML = `
+      <div class="panel beginner">
+        <h2>What you're looking at</h2>
+        <p class="lede">A ${T('kundli','kundli')} is a snapshot of the sky from your
+          birthplace at the moment you were born. Indian astrology reads it in
+          three layers: <b>where the planets are</b>, <b>which area of life each
+          one lands in</b>, and <b>what period of life you're currently passing
+          through</b>. Everything below is one of those three. Hover any
+          <dfn data-tip="Like this — dotted words have a plain explanation.">dotted
+          word</dfn> for a plain explanation.</p>
+        ${summary}
+      </div>
+
+      <div class="panel">
+        <h2 class="eyebrow">The technical details</h2>
+        <table>
+          <tr><td>${T('Rising sign / lagna','lagna')}</td><td><b>${
+            c.ascendant ? c.ascendant.sign+' '+c.ascendant.sign_degrees.toFixed(2)+'&deg;'
+                        : '<em>unknown — no birth time</em>'}</b></td></tr>
+          <tr><td>Moon</td><td><b>${c.planets.Moon.sign}</b> ·
+              ${c.planets.Moon.nakshatra}</td></tr>
+          <tr><td>${T('Ayanamsa','ayanamsa')}</td><td>${c.ayanamsa.degrees.toFixed(4)}&deg;
+              <span class="chip">${c.ayanamsa.system}</span></td></tr>
+          <tr><td>Timezone used</td><td>${c.time.tz_name},
+              UTC${c.time.utc_offset_hours>=0?'+':''}${c.time.utc_offset_hours}
+              <span class="chip">${c.time.source}</span></td></tr>
+        </table>
+        ${basis}${adv}
+      </div>
+
+      <div class="panel">
+        <div class="grid2">
+          ${northChart(c.houses,'Your birth chart',
+            'The main chart — called the Rasi or D1.')}
+          ${planetTable(c.planets)}
+        </div>
+      </div>
+
+      ${c.houses_explained ? housesTable(c.houses_explained) : ''}
+
+      ${panchangaBlock(c.panchanga)}
+
+      <div class="panel">
+        <h2>Your life chapters — past, present and future</h2>
+        <p class="lede">Indian astrology divides life into chapters called
+          ${T('dashas','dasha')}, each ruled by one planet, running in a fixed
+          120-year cycle. Which chapter you were born into depends on exactly
+          where your Moon was — that's why birth time and date matter here.</p>
+        ${now ? `<div class="summary"><h3>Right now: your ${now.lord} chapter</h3>
+          <p>${G.dasha_themes[now.lord]} <br><span class="muted">Running
+          ${fmt(now.start)} to ${fmt(now.end)}.</span></p></div>` : ''}
+        <p class="plain">You were born partway through a
+          <b>${D.birth_lord}</b> chapter, with ${D.balance_years.toFixed(1)} years
+          of it still to run.</p>
+        <label for="scrub">Drag to any date — past or future — to see what was
+          or will be running</label>
+        <input id="scrub" type="date" value="${today}">
+        <div id="bars" style="margin-top:14px"></div>
+        <div id="sub"></div>
+      </div>
+
+      <div class="panel">
+        <h2>${T('Divisional charts','varga')}</h2>
+        <p class="lede">The same birth data re-cut to zoom in on one area of life.
+          Read these <em>alongside</em> the main chart, never instead of it.</p>
+        <label for="varga">Choose an area</label>
+        <select id="varga" style="max-width:360px"></select>
+        <div id="varga-out" style="margin-top:14px"></div>
+      </div>`;
+
+    $('scrub').addEventListener('input', wire); wire();
+
+    const vsel = $('varga');
+    vsel.innerHTML = Object.entries(G.vargas)
+      .filter(([k]) => c.vargas[k])
+      .map(([k,v]) => `<option value="${k}">${k} ${v.name} — ${v.plain.split('.')[0]}</option>`)
+      .join('');
+    vsel.value = 'D9';
+    const drawV = () => {
+      const k = vsel.value;
+      $('varga-out').innerHTML = northChart(c.vargas[k],
+        `${k} · ${G.vargas[k].name}`, G.vargas[k].plain);
+    };
+    vsel.addEventListener('change', drawV); drawV();
+
+  } catch(e) {
+    out.innerHTML = `<div class="panel"><div class="advisory err">${e.message}</div></div>`;
+  }
+});
+
+$('form').dispatchEvent(new Event('submit'));
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* Warm ink-on-paper rather than the usual mystical purple. This is a reference
+   people come back to, so it should read like a good book, not a fortune app.
+   Both themes are first-class; the viewer's toggle beats the media query. */
+:root {
+  --bg: #fbf9f5;
+  --bg-tint: #f5efe4;
+  --panel: #ffffff;
+  --line: #e7e0d3;
+  --ink: #1a1d26;
+  --ink-soft: #454b5c;
+  --muted: #71778a;
+  --accent: #b45309;
+  --accent-ink: #ffffff;
+  --soft: #f4f1ea;
+  --good: #15803d;
+  --hard: #b91c1c;
+  --shadow: 0 1px 2px rgb(26 29 38 / 0.05), 0 8px 24px rgb(26 29 38 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1116;
+    --bg-tint: #161a22;
+    --panel: #171b23;
+    --line: #272d3a;
+    --ink: #eceef4;
+    --ink-soft: #c3c8d6;
+    --muted: #8b93a7;
+    --accent: #e5a44d;
+    --accent-ink: #1a1206;
+    --soft: #1d222c;
+    --good: #4ade80;
+    --hard: #f87171;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 28px rgb(0 0 0 / 0.35);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #fbf9f5; --bg-tint: #f5efe4; --panel: #fff; --line: #e7e0d3;
+  --ink: #1a1d26; --ink-soft: #454b5c; --muted: #71778a; --accent: #b45309;
+  --accent-ink: #fff; --soft: #f4f1ea; --good: #15803d; --hard: #b91c1c;
+  --shadow: 0 1px 2px rgb(26 29 38 / 0.05), 0 8px 24px rgb(26 29 38 / 0.06);
+}
+:root[data-theme="dark"] {
+  --bg: #0f1116; --bg-tint: #161a22; --panel: #171b23; --line: #272d3a;
+  --ink: #eceef4; --ink-soft: #c3c8d6; --muted: #8b93a7; --accent: #e5a44d;
+  --accent-ink: #1a1206; --soft: #1d222c; --good: #4ade80; --hard: #f87171;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 28px rgb(0 0 0 / 0.35);
+}
+
+/* Each graha gets a stable hue so the same planet reads the same everywhere --
+   chart, table, timeline.
+ *
+ * Hues are assigned against the VIMSHOTTARI sequence (Ketu, Venus, Sun, Moon,
+ * Mars, Rahu, Jupiter, Saturn, Mercury), because that is the order the dasha
+ * band renders in, so those are the pairs that actually sit next to each other.
+ *
+ * Validated with the dataviz palette checker in both modes -- all five checks
+ * pass (lightness band, chroma floor, CVD separation, normal-vision floor,
+ * contrast). The previous set failed three: Saturn and Rahu were both indigo
+ * and only 7.5 ΔE apart for NORMAL vision, Moon read as grey, and Jupiter fell
+ * under 3:1 contrast. Do not hand-tune these without re-running the validator.
+ *
+ * Colour is never the sole encoding regardless: every mark carries its planet
+ * name or two-letter abbreviation. */
+:root {
+  --p-ketu: #0891b2;
+  --p-venus: #db2777;
+  --p-sun: #d97706;
+  --p-moon: #2563eb;
+  --p-mars: #dc2626;
+  --p-rahu: #9333ea;
+  --p-jupiter: #4d7c0f;
+  --p-saturn: #4f46e5;
+  --p-mercury: #16a34a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --p-ketu: #0891b2; --p-venus: #ec4899; --p-sun: #d97706;
+    --p-moon: #3b82f6; --p-mars: #ef4444; --p-rahu: #a855f7;
+    --p-jupiter: #65a30d; --p-saturn: #6366f1; --p-mercury: #16a34a;
+  }
+}
+:root[data-theme="light"] {
+  --p-ketu: #0891b2; --p-venus: #db2777; --p-sun: #d97706;
+  --p-moon: #2563eb; --p-mars: #dc2626; --p-rahu: #9333ea;
+  --p-jupiter: #4d7c0f; --p-saturn: #4f46e5; --p-mercury: #16a34a;
+}
+:root[data-theme="dark"] {
+  --p-ketu: #0891b2; --p-venus: #ec4899; --p-sun: #d97706;
+  --p-moon: #3b82f6; --p-mars: #ef4444; --p-rahu: #a855f7;
+  --p-jupiter: #65a30d; --p-saturn: #6366f1; --p-mercury: #16a34a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+h1, h2, h3 { letter-spacing: -0.015em; line-height: 1.25; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.tile {
+  background: var(--soft);
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.field {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.925rem;
+}
+.field:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.field:disabled { opacity: 0.5; }
+
+.btn {
+  border-radius: 9px;
+  padding: 0.65rem 1rem;
+  font-weight: 600;
+  font-size: 0.925rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  border: 0;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+.btn-ghost:hover { background: var(--soft); filter: none; }
+
+/* Technical term with its plain meaning one hover (or focus) away. */
+.term {
+  border-bottom: 1px dotted var(--accent);
+  cursor: help;
+  position: relative;
+}
+.term:hover::after,
+.term:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  top: 140%;
+  z-index: 50;
+  width: min(19rem, 78vw);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.55;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  white-space: normal;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pill-good { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+.pill-hard { color: var(--hard); border-color: color-mix(in srgb, var(--hard) 35%, transparent); }
+
+/* Wide content scrolls inside its own box; the page body never scrolls sideways. */
+.scroll-x { overflow-x: auto; overscroll-behavior-x: contain; }
+
+.eyebrow {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

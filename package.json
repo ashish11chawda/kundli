@@ -1,0 +1,16 @@
+{
+  "name": "kundli",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @kundli/web dev",
+    "build": "pnpm --filter @kundli/web build",
+    "typecheck": "pnpm --filter @kundli/web typecheck",
+    "engine:up": "docker compose up -d --build engine",
+    "engine:down": "docker compose down",
+    "engine:test": "docker run --rm -e SKYFIELD_DATA=/app -v \"$PWD/apps/engine:/app\" -w /app python:3.12-slim bash -c \"pip install -q -r requirements.txt pytest httpx && pytest tests -q\""
+  }
+}

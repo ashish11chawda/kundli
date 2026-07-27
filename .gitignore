@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.local
+
+# Skyfield caches ephemeris and star-catalogue data into the working directory on
+# first use (~68MB). The Dockerfile pre-fetches these into the image instead;
+# locally they are just a cache and must never be committed.
+*.bsp
+hip_main.dat
+*.bpc
