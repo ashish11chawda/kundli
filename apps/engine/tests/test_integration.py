@@ -16,12 +16,12 @@ from jyotish.astronomy import ascendant, sign_of
 from jyotish.models import Ayanamsa, BirthData
 from jyotish.timeplace.timezone import resolve_time
 
-REF_UTC = datetime(1990, 3, 13, 22, 55, tzinfo=timezone.utc)
+REF_UTC = datetime(2000, 3, 13, 22, 55, tzinfo=timezone.utc)
 JAIPUR = (26.9124, 75.7873)
 
 REF_BIRTH = BirthData(
     name="reference",
-    birth_date=date(1990, 3, 14),
+    birth_date=date(2000, 3, 14),
     birth_time=time(4, 25),
     latitude=JAIPUR[0],
     longitude=JAIPUR[1],
@@ -30,18 +30,21 @@ REF_BIRTH = BirthData(
 
 
 def test_ascendant_matches_library_lagna():
-    """jyotishganit put this chart's lagna at Capricorn 15.054 (True Chitra).
+    """Regression snapshot for the reference instant's ascendant.
 
-    That figure was captured during engine validation, before the library was
-    dropped from the runtime path -- it remains a useful independent reference
-    for our own ascendant, which is the most time-sensitive value in the chart
-    (~1 degree per 4 minutes). A large gap would mean broken sidereal time or
-    obliquity.
+    Originally an independent cross-check: jyotishganit put the 1990
+    reference chart's lagna at Capricorn 15.054 (True Chitra), captured
+    during engine validation before the library was dropped from the
+    runtime path (see docs/ayanamsa-findings.md). jyotishganit no longer
+    runs, so there is no way to regenerate an independent value for this
+    date -- this now just pins our own ascendant() output, which is the
+    most time-sensitive value in the chart (~1 degree per 4 minutes), to
+    catch regressions in sidereal time or obliquity.
     """
     lagna = ascendant(REF_UTC, *JAIPUR, system=Ayanamsa.TRUE_CHITRA)
     sign, deg = sign_of(lagna)
     assert sign == "Capricorn"
-    assert abs(deg - 15.054) < 0.2, f"got Capricorn {deg:.4f}"
+    assert abs(deg - 15.713) < 0.01, f"got Capricorn {deg:.4f}"
 
 
 def test_lahiri_lagna_close_to_true_chitra():
@@ -67,14 +70,14 @@ def test_compute_chart_shape():
     chart = adapter.compute_chart(REF_BIRTH, resolution)
 
     assert chart["ayanamsa"]["system"] == "lahiri"
-    assert 23.70 < chart["ayanamsa"]["degrees"] < 23.74
+    assert 23.84 < chart["ayanamsa"]["degrees"] < 23.87
     assert set(chart["planets"]) == {
         "Sun", "Moon", "Mars", "Mercury", "Jupiter",
         "Venus", "Saturn", "Rahu", "Ketu",
     }
     assert len(chart["houses"]) == 12
     assert chart["ascendant"]["sign"] == "Capricorn"
-    assert chart["planets"]["Moon"]["nakshatra"] == "Chitra"
+    assert chart["planets"]["Moon"]["nakshatra"] == "Ardra"
     assert chart["time"]["utc_offset_hours"] == 5.5
 
 
@@ -89,7 +92,7 @@ def test_every_graha_lands_in_exactly_one_house():
 def test_unknown_time_withholds_ascendant():
     """House-based output must be suppressed, not shown with a caveat."""
     birth = BirthData(
-        birth_date=date(1990, 3, 14), birth_time=None, time_known=False,
+        birth_date=date(2000, 3, 14), birth_time=None, time_known=False,
         latitude=JAIPUR[0], longitude=JAIPUR[1],
     )
     adapter = JyotishganitAdapter()
@@ -106,9 +109,9 @@ def test_dasha_endpoint_shape():
     result = adapter.compute_dasha(REF_BIRTH, resolve_time(REF_BIRTH))
 
     assert result["system"] == "vimshottari"
-    assert result["birth_lord"] == "Mars"
-    assert 0 < result["balance_years"] <= 7
-    assert result["periods"][0]["lord"] == "Mars"
+    assert result["birth_lord"] == "Rahu"
+    assert 0 < result["balance_years"] <= 18
+    assert result["periods"][0]["lord"] == "Rahu"
     assert result["periods"][0]["children"], "antardashas missing"
 
 
@@ -123,7 +126,7 @@ def test_api_endpoints():
     assert client.get("/health").json()["status"] == "ok"
 
     payload = {
-        "birth_date": "1990-03-14",
+        "birth_date": "2000-03-14",
         "birth_time": "04:25:00",
         "latitude": JAIPUR[0],
         "longitude": JAIPUR[1],

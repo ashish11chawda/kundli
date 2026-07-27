@@ -23,9 +23,9 @@ from jyotish.nakshatras import NAKSHATRA_PROFILES
 from jyotish.astronomy import NAKSHATRAS
 from jyotish.timeplace.timezone import resolve_time
 
-REF_UTC = datetime(1990, 3, 13, 22, 55, tzinfo=timezone.utc)
+REF_UTC = datetime(2000, 3, 13, 22, 55, tzinfo=timezone.utc)
 BIRTH = BirthData(
-    birth_date=date(1990, 3, 14), birth_time=time(4, 25),
+    birth_date=date(2000, 3, 14), birth_time=time(4, 25),
     latitude=26.9124, longitude=75.7873,
 )
 
@@ -195,7 +195,7 @@ def test_big_three_is_present_and_grounded(chart):
 
 def test_big_three_handles_unknown_birth_time():
     birth = BirthData(
-        birth_date=date(1990, 3, 14), birth_time=None, time_known=False,
+        birth_date=date(2000, 3, 14), birth_time=None, time_known=False,
         latitude=26.9124, longitude=75.7873,
     )
     c = JyotishganitAdapter().compute_chart(birth, resolve_time(birth))
@@ -225,10 +225,10 @@ def test_highlights_only_report_real_patterns(chart):
     found = highlights(chart, chart["retrogrades"])
     kinds = {h["kind"] for h in found}
 
-    # This chart genuinely has three planets in Capricorn.
+    # This chart genuinely has three planets in Aquarius.
     assert "stellium" in kinds
     stellium = next(h for h in found if h["kind"] == "stellium")
-    assert "Capricorn" in stellium["title"]
+    assert "Aquarius" in stellium["title"]
 
     for h in found:
         assert h["title"] and len(h["body"]) > 40

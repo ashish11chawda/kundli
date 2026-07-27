@@ -121,7 +121,7 @@ there is no cold-start download.
 
 ```bash
 curl -X POST localhost:8000/v1/chart -H 'content-type: application/json' -d '{
-  "birth_date": "1990-03-14",
+  "birth_date": "2000-03-14",
   "birth_time": "04:25:00",
   "latitude": 26.9124,
   "longitude": 75.7873,

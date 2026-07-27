@@ -29,7 +29,7 @@ from jyotish.timeplace.timezone import resolve_time
 from jyotish.vargas import VARGAS
 
 BIRTH = BirthData(
-    birth_date=date(1990, 3, 14), birth_time=time(4, 25),
+    birth_date=date(2000, 3, 14), birth_time=time(4, 25),
     latitude=26.9124, longitude=75.7873,
 )
 
@@ -78,7 +78,7 @@ def test_summary_is_readable_and_grounded():
 
 def test_summary_handles_unknown_birth_time():
     birth = BirthData(
-        birth_date=date(1990, 3, 14), birth_time=None, time_known=False,
+        birth_date=date(2000, 3, 14), birth_time=None, time_known=False,
         latitude=26.9124, longitude=75.7873,
     )
     chart = JyotishganitAdapter().compute_chart(birth, resolve_time(birth))

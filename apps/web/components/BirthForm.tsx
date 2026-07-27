@@ -8,7 +8,7 @@ import type { AyanamsaSystem, BirthInput, Place, Profile } from "@/lib/types";
 
 const DEFAULT: BirthInput = {
   name: "",
-  birth_date: "1990-03-14",
+  birth_date: "2000-03-14",
   birth_time: "04:25",
   time_known: true,
   latitude: 26.9124,
