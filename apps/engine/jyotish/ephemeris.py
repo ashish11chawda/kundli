@@ -2,7 +2,7 @@
 
 Skyfield's module-level `load` resolves relative to the *current working
 directory*, so a process started from a different directory silently re-downloads
-~68MB of ephemeris and star-catalogue data on first use. That would hang the
+~17MB of ephemeris data on first use. That would hang the
 first request after every cold start.
 
 Everything therefore goes through `loader()` here, pointed at `SKYFIELD_DATA`
@@ -38,12 +38,3 @@ def ephemeris():
 @lru_cache(maxsize=1)
 def timescale():
     return loader().timescale()
-
-
-@lru_cache(maxsize=1)
-def hipparcos_dataframe():
-    """Hipparcos catalogue, needed for Spica -> ayanamsa."""
-    from skyfield.data import hipparcos
-
-    with loader().open(hipparcos.URL) as f:
-        return hipparcos.load_dataframe(f)
