@@ -27,11 +27,21 @@ from functools import lru_cache
 from skyfield.api import Star
 from skyfield.framelib import ecliptic_frame
 
-from .ephemeris import ephemeris, hipparcos_dataframe, timescale
+from .ephemeris import ephemeris, timescale
 from .models import Ayanamsa
 
-# Hipparcos catalogue number for Spica (Alpha Virginis / Chitra).
-HIP_SPICA = 65474
+# Spica (Alpha Virginis / Chitra), HIP 65474 in the Hipparcos catalogue (CDS I/239).
+# It is the only star we need, so its row lives here instead of in a 51MB download.
+_SPICA_POSITION = {
+    "ra_hours": 201.29835230 / 15.0,
+    "dec_degrees": -11.16124491,
+    "epoch": 1721045.0 + 1991.25 * 365.25,  # J1991.25, as Skyfield computes it
+}
+_SPICA_MOTION = {
+    "ra_mas_per_year": -42.50,
+    "dec_mas_per_year": -31.73,
+    "parallax_mas": 12.44,
+}
 
 # Swiss Ephemeris anchor for the official Lahiri ayanamsa.
 LAHIRI_T0_JD = 2415020.0
@@ -52,7 +62,7 @@ def _load_ephemeris():
 
 @lru_cache(maxsize=1)
 def _load_spica() -> Star:
-    return Star.from_dataframe(hipparcos_dataframe().loc[HIP_SPICA])
+    return Star(**_SPICA_POSITION, **_SPICA_MOTION)
 
 
 @lru_cache(maxsize=1)
@@ -62,11 +72,7 @@ def _load_spica_fixed() -> Star:
     Used as an arbitrary but stable ICRF direction for measuring accumulated
     general precession -- the quantity the official Lahiri definition advances by.
     """
-    row = hipparcos_dataframe().loc[HIP_SPICA].copy()
-    for col in ("ra_mas_per_year", "dec_mas_per_year", "parallax_mas"):
-        if col in row:
-            row[col] = 0.0
-    return Star.from_dataframe(row)
+    return Star(**_SPICA_POSITION)
 
 
 def _ecliptic_longitude(target, t) -> float:

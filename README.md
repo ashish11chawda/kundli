@@ -4,9 +4,6 @@ Vedic astrology charts and plain-language insight, without needing a jyotish
 acharya. Enter birth date, time and place; explore your chart across past,
 present and future.
 
-See [the plan](../../.claude/plans/make-a-plan-for-encapsulated-lagoon.md) for
-scope and milestones.
-
 ## Layout
 
 ```
@@ -75,7 +72,7 @@ the dasha band renders in — those are the pairs that physically sit adjacent.
 The first attempt failed three checks: Saturn and Rahu were both indigo and only
 **7.5 ΔE apart for normal vision** (they were indistinguishable in the timeline,
 where they are also adjacent-length periods), Moon read as grey, and Jupiter fell
-below 3:1 contrast. Re-run `scripts/validate_palette.js` before touching these.
+below 3:1 contrast. Re-check all five criteria before touching these.
 
 Colour is never the sole encoding regardless — every mark carries its planet name
 or two-letter abbreviation.
@@ -116,8 +113,8 @@ docker compose up --build engine
 curl localhost:8000/health
 ```
 
-Ephemeris and star-catalogue data (~70MB) are baked in at image build time, so
-there is no cold-start download.
+Ephemeris data (~17MB) is baked in at image build time, so there is no
+cold-start download.
 
 ```bash
 curl -X POST localhost:8000/v1/chart -H 'content-type: application/json' -d '{
@@ -132,6 +129,5 @@ curl -X POST localhost:8000/v1/chart -H 'content-type: application/json' -d '{
 ## Tests
 
 ```bash
-docker run --rm -v "$PWD/apps/engine:/app" -w /app python:3.12-slim \
-  bash -c "pip install -q -r requirements.txt pytest && pytest tests -q"
+pnpm engine:test      # needs Docker
 ```
